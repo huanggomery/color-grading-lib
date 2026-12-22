@@ -2,7 +2,7 @@
 
 个人调色学习卡片归档库，收录各期摄影/后期调色教程的 2x 高清学习卡片、Before/After 对比图与结构化调色配方（`recipe.json`）。
 
-- **在线画廊（GitHub Pages）**：`https://huanggomery.github.io/color-grading-lib/`
+- **在线画廊（GitHub Pages）**：[https://huanggomery.github.io/color-grading-lib/](https://huanggomery.github.io/color-grading-lib/)
 - **本地离线浏览**：直接双击打开 `index.html`
 - **刷新索引**：增删 `cards/<ID>/` 后执行 `python3 rebuild_library.py`
 
