@@ -556,7 +556,7 @@
     <main class="grid" id="cardGrid"></main>
 
     <footer class="footer-hint">
-      <span>提示：点击卡片上的「对比原图」可即时切换 Before / After；点击「查看高清卡片」可缩放浏览完整 2x 长图。</span>
+      <span>提示：点击卡片上的「对比原图」可即时切换 Before / After；点击「查看高清学习卡」可缩放浏览完整长图。</span>
       <span class="mono" id="updatedAt">UPDATED: --</span>
     </footer>
   </div>
@@ -677,7 +677,7 @@
             <p class="card-desc">${c.core_principle}</p>
             <div class="tag-row">${styleTags}${sceneTags}</div>
             <div class="card-actions">
-              <button class="btn btn-primary" data-role="openCard">查看高清卡片</button>
+              <button class="btn btn-primary" data-role="openCard">查看高清学习卡</button>
               <button class="btn btn-secondary" data-role="openDrawer">速查参数 & 场景</button>
             </div>
           </div>
@@ -754,7 +754,7 @@
           <ul class="pitfall-list">${pitfallsHtml}</ul>
         </div>
         <div style="display:flex; gap:10px;">
-          <button class="btn btn-primary" style="flex:1;" onclick="document.getElementById('drawerBackdrop').classList.remove('open'); openLightboxById('${c.id}')">打开 2x 高清学习卡片</button>
+          <button class="btn btn-primary" style="flex:1;" onclick="document.getElementById('drawerBackdrop').classList.remove('open'); openLightboxById('${c.id}')">打开高清学习卡</button>
           <a class="btn btn-secondary" style="text-decoration:none;" href="${c.url}" target="_blank" rel="noopener">原视频 ↗</a>
         </div>
       `;
