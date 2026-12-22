@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Darkroom 调色学习卡片库</title>
+<style>
+  :root {
+    --bg-canvas: #0d0e12;
+    --bg-card: #161820;
+    --bg-card-2: #1d202b;
+    --bg-hover: #222634;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text-primary: #f2f3f5;
+    --text-secondary: #a8aebc;
+    --text-muted: #707788;
+    --accent-cyan: #6ec6d6;
+    --accent-gold: #e2b887;
+    --accent-warn: #e5a96d;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--bg-canvas);
+    background-image:
+      radial-gradient(ellipse 900px 460px at 12% 0%, rgba(110, 198, 214, 0.12), transparent 70%),
+      radial-gradient(ellipse 800px 440px at 88% 4%, rgba(226, 184, 135, 0.09), transparent 70%);
+    color: var(--text-primary);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding: 36px 28px 64px;
+  }
+
+  .mono {
+    font-family: "SF Mono", "Menlo", "Monaco", "Consolas", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .container {
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+
+  /* ── HEADER ── */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 24px;
+  }
+
+  .brand-kicker {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--accent-cyan);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .count-pill {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgba(110, 198, 214, 0.14);
+    border: 1px solid rgba(110, 198, 214, 0.3);
+    color: var(--accent-cyan);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  h1 {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    background: linear-gradient(95deg, #f5f6f8 0%, #c6e6ec 55%, #e2b887 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  /* Search box */
+  .search-wrap {
+    position: relative;
+    width: 340px;
+    max-width: 100%;
+  }
+
+  .search-input {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 11px 16px 11px 40px;
+    color: var(--text-primary);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .search-input:focus {
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 0 3px rgba(110, 198, 214, 0.15);
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 14px;
+    pointer-events: none;
+  }
+
+  /* ── FILTER BAR ── */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+
+  .filter-label {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-right: 4px;
+  }
+
+  .filter-pill {
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .filter-pill:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+  }
+
+  .filter-pill.active {
+    background: rgba(110, 198, 214, 0.16);
+    border-color: rgba(110, 198, 214, 0.45);
+    color: var(--accent-cyan);
+    font-weight: 600;
+  }
+
+  /* ── CARDS GRID ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 22px;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(110, 198, 214, 0.32);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+  }
+
+  /* Before/After Preview */
+  .preview-box {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: #101218;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .preview-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: opacity 0.25s ease;
+  }
+
+  .preview-box img.img-before {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+
+  .preview-box.show-before img.img-before {
+    opacity: 1;
+  }
+
+  .preview-badges {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+  }
+
+  .state-badge {
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    background: rgba(13, 14, 18, 0.72);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #eef1f5;
+  }
+
+  .ba-toggle {
+    pointer-events: auto;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: rgba(13, 14, 18, 0.78);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(110, 198, 214, 0.42);
+    color: var(--accent-cyan);
+    cursor: pointer;
+  }
+
+  .ba-toggle:hover {
+    background: rgba(110, 198, 214, 0.22);
+  }
+
+  /* Palette Strip inside card */
+  .palette-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    height: 10px;
+  }
+
+  .card-body {
+    padding: 18px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .card-title {
+    font-size: 18.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+
+  .card-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin-bottom: 14px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .tag {
+    font-size: 11.5px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: var(--bg-card-2);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+  }
+
+  .tag.style-tag {
+    color: var(--accent-gold);
+    border-color: rgba(226, 184, 135, 0.22);
+    background: rgba(226, 184, 135, 0.08);
+  }
+
+  .card-actions {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .btn {
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    text-align: center;
+    transition: all 0.16s ease;
+  }
+
+  .btn-primary {
+    background: rgba(110, 198, 214, 0.16);
+    border-color: rgba(110, 198, 214, 0.4);
+    color: var(--accent-cyan);
+  }
+
+  .btn-primary:hover {
+    background: rgba(110, 198, 214, 0.26);
+  }
+
+  .btn-secondary {
+    background: var(--bg-card-2);
+    border-color: var(--border-subtle);
+    color: var(--text-primary);
+  }
+
+  .btn-secondary:hover {
+    background: var(--bg-hover);
+    border-color: var(--border-strong);
+  }
+
+  /* ── LIGHTBOX (FULL PNG VIEWER) ── */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 7, 10, 0.88);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .lightbox-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: rgba(15, 16, 20, 0.92);
+  }
+
+  .lightbox-title {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .lightbox-controls {
+    display: flex;
+    gap: 10px;
+  }
+
+  .lightbox-scroll {
+    flex: 1;
+    overflow: auto;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .lightbox-scroll img {
+    max-width: 720px;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    transition: max-width 0.2s ease;
+  }
+
+  .lightbox-scroll img.zoomed {
+    max-width: 1080px;
+  }
+
+  /* ── SLIDE-OVER RECIPE DRAWER ── */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 7, 10, 0.72);
+    backdrop-filter: blur(6px);
+    z-index: 110;
+    display: none;
+    justify-content: flex-end;
+  }
+
+  .drawer-backdrop.open { display: flex; }
+
+  .drawer {
+    width: 540px;
+    max-width: 100%;
+    height: 100%;
+    background: #13151c;
+    border-left: 1px solid var(--border-strong);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .drawer-head {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .drawer-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 15px 17px;
+  }
+
+  .drawer-section h3 {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    margin-bottom: 10px;
+    letter-spacing: 0.04em;
+  }
+
+  .param-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 8px;
+  }
+
+  .param-chip {
+    font-size: 12px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: var(--bg-card-2);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+  }
+
+  .drawer-note {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .match-row {
+    font-size: 12.8px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    line-height: 1.5;
+  }
+
+  .match-row strong {
+    color: var(--text-primary);
+  }
+
+  .pitfall-list {
+    padding-left: 18px;
+    font-size: 12.8px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .pitfall-list li { margin-bottom: 5px; }
+
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+    background: var(--bg-card);
+    border: 1px dashed var(--border-strong);
+    border-radius: 18px;
+  }
+
+  .footer-hint {
+    margin-top: 38px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <div class="mono brand-kicker">
+          <span>DARKROOM RECIPE LIBRARY</span>
+          <span class="count-pill" id="cardCount">0 张卡片</span>
+        </div>
+        <h1>调色学习卡片库</h1>
+        <p class="subtitle">随时检索复习历史调色卡片 · 也可将拍摄原片发给 Antigravity，自动从本库匹配最适合的风格与微调参数</p>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input id="searchInput" class="search-input" type="text" placeholder="搜索色调、场景、光线、作者或 BV 号…" />
+      </div>
+    </header>
+
+    <div class="filter-bar" id="filterBar">
+      <span class="filter-label">风格筛选：</span>
+    </div>
+
+    <main class="grid" id="cardGrid"></main>
+
+    <footer class="footer-hint">
+      <span>提示：点击卡片上的「对比原图」可即时切换 Before / After；点击「查看高清卡片」可缩放浏览完整 2x 长图。</span>
+      <span class="mono" id="updatedAt">UPDATED: --</span>
+    </footer>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div class="modal-backdrop" id="lightbox">
+    <div class="lightbox-toolbar">
+      <span class="lightbox-title" id="lightboxTitle">学习卡片</span>
+      <div class="lightbox-controls">
+        <button class="btn btn-secondary" id="zoomBtn">切换 100% 宽度</button>
+        <button class="btn btn-primary" id="closeLightbox">关闭 (Esc)</button>
+      </div>
+    </div>
+    <div class="lightbox-scroll" id="lightboxScroll">
+      <img id="lightboxImg" src="" alt="Study Card" />
+    </div>
+  </div>
+
+  <!-- RECIPE DRAWER -->
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <aside class="drawer">
+      <div class="drawer-head">
+        <div>
+          <div class="mono" style="font-size:12px; color:var(--accent-cyan); margin-bottom:4px;" id="drawerMeta"></div>
+          <h2 style="font-size:19px; font-weight:700;" id="drawerTitle"></h2>
+        </div>
+        <button class="btn btn-secondary" id="closeDrawer">关闭</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </aside>
+  </div>
+
+  <script src="library_data.js"></script>
+  <script>
+    const lib = window.COLOR_GRADING_LIBRARY || { cards: [], updated_at: "--" };
+    const cards = lib.cards || [];
+    let activeTag = "全部";
+    let query = "";
+
+    document.getElementById("cardCount").textContent = `${cards.length} 张卡片`;
+    document.getElementById("updatedAt").textContent = `INDEX UPDATED: ${lib.updated_at || "--"}`;
+
+    // Collect style + scene tags
+    const tagSet = new Set(["全部"]);
+    cards.forEach(c => {
+      (c.tags?.style || []).forEach(t => tagSet.add(t));
+      (c.tags?.scene || []).slice(0, 2).forEach(t => tagSet.add(t));
+    });
+
+    const filterBar = document.getElementById("filterBar");
+    function renderFilters() {
+      filterBar.innerHTML = `<span class="filter-label">快捷筛选：</span>`;
+      Array.from(tagSet).forEach(tag => {
+        const btn = document.createElement("button");
+        btn.className = `filter-pill ${tag === activeTag ? "active" : ""}`;
+        btn.textContent = tag;
+        btn.onclick = () => {
+          activeTag = tag;
+          renderFilters();
+          renderCards();
+        };
+        filterBar.appendChild(btn);
+      });
+    }
+
+    function matchesCard(c) {
+      const allTags = [
+        ...(c.tags?.style || []),
+        ...(c.tags?.scene || []),
+        ...(c.tags?.lighting || []),
+        ...(c.tags?.subject || [])
+      ];
+      if (activeTag !== "全部" && !allTags.includes(activeTag)) return false;
+      if (!query.trim()) return true;
+      const q = query.trim().toLowerCase();
+      const hay = [
+        c.title, c.subtitle, c.author, c.video_id, c.software, c.core_principle,
+        ...allTags,
+        ...(c.matching_profile?.best_scenes || []),
+        ...(c.steps || []).flatMap(s => s.params || [])
+      ].join(" ").toLowerCase();
+      return hay.includes(q);
+    }
+
+    const grid = document.getElementById("cardGrid");
+    function renderCards() {
+      const filtered = cards.filter(matchesCard);
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty-state">没有找到匹配「${query || activeTag}」的调色卡片，试试清空筛选条件。</div>`;
+        return;
+      }
+      grid.innerHTML = "";
+      filtered.forEach(c => {
+        const el = document.createElement("article");
+        el.className = "card";
+        const paletteHtml = (c.palette || []).map(p =>
+          `<div title="${p.name} (${p.hex})" style="background:${p.hex};"></div>`
+        ).join("");
+        const styleTags = (c.tags?.style || []).map(t => `<span class="tag style-tag">${t}</span>`).join("");
+        const sceneTags = (c.tags?.scene || []).slice(0, 3).map(t => `<span class="tag">${t}</span>`).join("");
+
+        el.innerHTML = `
+          <div class="preview-box" data-role="preview">
+            <img class="img-after" src="${c._paths.after}" alt="${c.title} 成片" />
+            <img class="img-before" src="${c._paths.before}" alt="${c.title} 原图" />
+            <div class="preview-badges">
+              <span class="mono state-badge" data-role="stateBadge">AFTER · 成片</span>
+              <button class="ba-toggle" data-role="baToggle">对比原图</button>
+            </div>
+          </div>
+          <div class="palette-bar">${paletteHtml}</div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span>${c.author} · ${c.software}</span>
+              <span class="mono">${c.video_id}</span>
+            </div>
+            <h2 class="card-title">${c.title}</h2>
+            <p class="card-desc">${c.core_principle}</p>
+            <div class="tag-row">${styleTags}${sceneTags}</div>
+            <div class="card-actions">
+              <button class="btn btn-primary" data-role="openCard">查看高清卡片</button>
+              <button class="btn btn-secondary" data-role="openDrawer">速查参数 & 场景</button>
+            </div>
+          </div>
+        `;
+
+        const preview = el.querySelector('[data-role="preview"]');
+        const badge = el.querySelector('[data-role="stateBadge"]');
+        const toggle = el.querySelector('[data-role="baToggle"]');
+        toggle.onclick = (e) => {
+          e.stopPropagation();
+          const showingBefore = preview.classList.toggle("show-before");
+          badge.textContent = showingBefore ? "BEFORE · 原图" : "AFTER · 成片";
+          toggle.textContent = showingBefore ? "看成片" : "对比原图";
+        };
+        preview.onclick = () => openLightbox(c);
+        el.querySelector('[data-role="openCard"]').onclick = () => openLightbox(c);
+        el.querySelector('[data-role="openDrawer"]').onclick = () => openDrawer(c);
+        grid.appendChild(el);
+      });
+    }
+
+    // Lightbox
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxTitle = document.getElementById("lightboxTitle");
+    const zoomBtn = document.getElementById("zoomBtn");
+
+    function openLightbox(c) {
+      lightboxTitle.textContent = `${c.title}  ·  ${c.author} (${c.video_id})`;
+      lightboxImg.src = c._paths.card;
+      lightboxImg.classList.remove("zoomed");
+      zoomBtn.textContent = "切换 100% 宽度";
+      lightbox.classList.add("open");
+      document.getElementById("lightboxScroll").scrollTop = 0;
+    }
+
+    zoomBtn.onclick = () => {
+      const z = lightboxImg.classList.toggle("zoomed");
+      zoomBtn.textContent = z ? "适应视口宽度" : "切换 100% 宽度";
+    };
+    document.getElementById("closeLightbox").onclick = () => lightbox.classList.remove("open");
+    lightbox.onclick = (e) => { if (e.target === lightbox) lightbox.classList.remove("open"); };
+
+    // Drawer
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    function openDrawer(c) {
+      document.getElementById("drawerMeta").textContent = `${c.author} · ${c.software} · ${c.video_id}`;
+      document.getElementById("drawerTitle").textContent = c.title;
+      const mp = c.matching_profile || {};
+      const stepsHtml = (c.steps || []).map(s => `
+        <div class="drawer-section">
+          <h3>${s.name}</h3>
+          <div class="param-chips">
+            ${(s.params || []).map(p => `<span class="mono param-chip">${p}</span>`).join("")}
+          </div>
+          <p class="drawer-note">${s.note || ""}</p>
+        </div>
+      `).join("");
+
+      const pitfallsHtml = (c.pitfalls || []).map(p => `<li>${p}</li>`).join("");
+
+      document.getElementById("drawerBody").innerHTML = `
+        <div class="drawer-section">
+          <h3>适用场景与匹配特征</h3>
+          <div class="match-row"><strong>影调特征：</strong>${mp.tone_signature || "-"}</div>
+          <div class="match-row"><strong>最佳场景：</strong>${(mp.best_scenes || []).join(" / ")}</div>
+          <div class="match-row"><strong>最佳光线：</strong>${(mp.best_lighting || []).join(" / ")}</div>
+          <div class="match-row"><strong>肤色保护：</strong>${mp.skin_protection || "-"}</div>
+          <div class="match-row"><strong>慎用情况：</strong>${(mp.avoid_when || []).join(" / ")}</div>
+        </div>
+        ${stepsHtml}
+        <div class="drawer-section">
+          <h3 style="color:var(--accent-warn);">⚠ 实操避坑</h3>
+          <ul class="pitfall-list">${pitfallsHtml}</ul>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-primary" style="flex:1;" onclick="document.getElementById('drawerBackdrop').classList.remove('open'); openLightboxById('${c.id}')">打开 2x 高清学习卡片</button>
+          <a class="btn btn-secondary" style="text-decoration:none;" href="${c.url}" target="_blank" rel="noopener">原视频 ↗</a>
+        </div>
+      `;
+      drawerBackdrop.classList.add("open");
+    }
+
+    window.openLightboxById = (id) => {
+      const found = cards.find(x => x.id === id);
+      if (found) openLightbox(found);
+    };
+
+    document.getElementById("closeDrawer").onclick = () => drawerBackdrop.classList.remove("open");
+    drawerBackdrop.onclick = (e) => { if (e.target === drawerBackdrop) drawerBackdrop.classList.remove("open"); };
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      query = e.target.value;
+      renderCards();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        lightbox.classList.remove("open");
+        drawerBackdrop.classList.remove("open");
+      }
+    });
+
+    renderFilters();
+    renderCards();
+  </script>
+</body>
+</html>
